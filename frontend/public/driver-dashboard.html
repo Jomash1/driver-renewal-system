@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - DriveLicense KE</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="nav-brand">
+            <i class="fas fa-id-card"></i>
+            <span>DriveLicense KE</span>
+        </div>
+        <div class="nav-user">
+            <div class="user-info">
+                <span class="user-name" id="userName">Loading...</span>
+                <span class="user-role">Driver</span>
+            </div>
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-dropdown">
+                <a href="#" onclick="showProfile()"><i class="fas fa-user-edit"></i> Profile</a>
+                <a href="#" onclick="showSettings()"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-menu">
+            <a href="#dashboard" class="menu-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#license" class="menu-item" onclick="showSection('license')">
+                <i class="fas fa-id-card"></i>
+                <span>My License</span>
+            </a>
+            <a href="#notifications" class="menu-item" onclick="showSection('notifications')">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+            <a href="#payments" class="menu-item" onclick="showSection('payments')">
+                <i class="fas fa-credit-card"></i>
+                <span>Payments</span>
+            </a>
+            <a href="#renewal" class="menu-item" onclick="showSection('renewal')">
+                <i class="fas fa-refresh"></i>
+                <span>Renew License</span>
+            </a>
+            <a href="#history" class="menu-item" onclick="showSection('history')">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+        <!-- Dashboard Overview Section -->
+        <section id="dashboard" class="dashboard-section active">
+            <div class="section-header">
+                <h1>Dashboard Overview</h1>
+                <p>Welcome back! Here's your license status and recent activity.</p>
+            </div>
+
+            <!-- Status Cards -->
+            <div class="status-cards">
+                <div class="status-card license-status">
+                    <div class="card-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>License Status</h3>
+                        <p class="status-value" id="licenseStatus">Loading...</p>
+                        <small class="status-detail" id="licenseExpiry">Expires: Loading...</small>
+                    </div>
+                    <div class="card-action">
+                        <button class="btn-view" onclick="showSection('license')">View Details</button>
+                    </div>
+                </div>
+
+                <div class="status-card notification-status">
+                    <div class="card-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Notifications</h3>
+                        <p class="status-value" id="notificationCount">0</p>
+                        <small class="status-detail">Unread notifications</small>
+                    </div>
+                    <div class="card-action">
+                        <button class="btn-view" onclick="showSection('notifications')">View All</button>
+                    </div>
+                </div>
+
+                <div class="status-card payment-status">
+                    <div class="card-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Last Payment</h3>
+                        <p class="status-value" id="lastPayment">No payments</p>
+                        <small class="status-detail" id="paymentDate">-</small>
+                    </div>
+                    <div class="card-action">
+                        <button class="btn-view" onclick="showSection('payments')">View History</button>
+                    </div>
+                </div>
+
+                <div class="status-card renewal-status">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Next Renewal</h3>
+                        <p class="status-value" id="nextRenewal">Loading...</p>
+                        <small class="status-detail" id="daysUntilRenewal">-</small>
+                    </div>
+                    <div class="card-action">
+                        <button class="btn-primary" onclick="showSection('renewal')">Renew Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="showSection('renewal')">
+                        <i class="fas fa-refresh"></i>
+                        <span>Renew License</span>
+                    </button>
+                    <button class="action-btn" onclick="updateLicenseInfo()">
+                        <i class="fas fa-edit"></i>
+                        <span>Update Info</span>
+                    </button>
+                    <button class="action-btn" onclick="showSection('notifications')">
+                        <i class="fas fa-bell"></i>
+                        <span>Set Reminders</span>
+                    </button>
+                    <button class="action-btn" onclick="downloadReceipt()">
+                        <i class="fas fa-download"></i>
+                        <span>Download Receipt</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <h2>Recent Activity</h2>
+                <div class="activity-list" id="recentActivity">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Renewal reminder sent via SMS</p>
+                            <small>2 hours ago</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Profile information updated</p>
+                            <small>1 day ago</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Payment processed successfully</p>
+                            <small>3 days ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- License Information Section -->
+        <section id="license" class="dashboard-section">
+            <div class="section-header">
+                <h1>My License Information</h1>
+                <p>View and manage your driver's license details.</p>
+            </div>
+
+            <div class="license-card">
+                <div class="license-header">
+                    <h2>Driver's License</h2>
+                    <div class="license-status-badge" id="licenseStatusBadge">Active</div>
+                </div>
+                
+                <div class="license-details">
+                    <div class="license-info">
+                        <div class="info-group">
+                            <label>License Number</label>
+                            <span id="licenseNumber">Not provided</span>
+                        </div>
+                        <div class="info-group">
+                            <label>Full Name</label>
+                            <span id="fullName">Loading...</span>
+                        </div>
+                        <div class="info-group">
+                            <label>ID Number</label>
+                            <span id="idNumber">Loading...</span>
+                        </div>
+                        <div class="info-group">
+                            <label>Issue Date</label>
+                            <span id="issueDate">Not provided</span>
+                        </div>
+                        <div class="info-group">
+                            <label>Expiry Date</label>
+                            <span id="expiryDate">Not provided</span>
+                        </div>
+                        <div class="info-group">
+                            <label>License Category</label>
+                            <span id="licenseCategory">Not provided</span>
+                        </div>
+                    </div>
+                    
+                    <div class="license-actions">
+                        <button class="btn-primary" onclick="editLicenseInfo()">
+                            <i class="fas fa-edit"></i>
+                            Edit Information
+                        </button>
+                        <button class="btn-secondary" onclick="uploadLicense()">
+                            <i class="fas fa-upload"></i>
+                            Upload License Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Edit Form (Hidden by default) -->
+            <div id="licenseEditForm" class="edit-form" style="display: none;">
+                <h3>Edit License Information</h3>
+                <form id="licenseForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editLicenseNumber">License Number</label>
+                            <input type="text" id="editLicenseNumber" name="licenseNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editLicenseCategory">License Category</label>
+                            <select id="editLicenseCategory" name="licenseCategory" required>
+                                <option value="">Select category</option>
+                                <option value="A">A - Motorcycle</option>
+                                <option value="B">B - Light Vehicle</option>
+                                <option value="C">C - Medium Vehicle</option>
+                                <option value="D">D - Heavy Vehicle</option>
+                                <option value="E">E - Articulated Vehicle</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editIssueDate">Issue Date</label>
+                            <input type="date" id="editIssueDate" name="issueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editExpiryDate">Expiry Date</label>
+                            <input type="date" id="editExpiryDate" name="expiryDate" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Save Changes</button>
+                        <button type="button" class="btn-secondary" onclick="cancelEditLicense()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Notifications Section -->
+        <section id="notifications" class="dashboard-section">
+            <div class="section-header">
+                <h1>Notifications & Preferences</h1>
+                <p>Manage your notification settings and view recent alerts.</p>
+            </div>
+
+            <!-- Notification Preferences -->
+            <div class="notification-preferences">
+                <h2>Notification Preferences</h2>
+                <form id="notificationForm">
+                    <div class="preference-group">
+                        <h3>Notification Channels</h3>
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="smsNotifications" id="smsNotifications" checked>
+                                <span class="checkmark"></span>
+                                SMS Notifications
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="emailNotifications" id="emailNotifications" checked>
+                                <span class="checkmark"></span>
+                                Email Notifications
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="preference-group">
+                        <h3>Reminder Schedule</h3>
+                        <div class="checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="reminder3months" id="reminder3months" checked>
+                                <span class="checkmark"></span>
+                                3 months before expiry
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="reminder1month" id="reminder1month" checked>
+                                <span class="checkmark"></span>
+                                1 month before expiry
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="reminder1week" id="reminder1week" checked>
+                                <span class="checkmark"></span>
+                                1 week before expiry
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" name="reminder1day" id="reminder1day" checked>
+                                <span class="checkmark"></span>
+                                1 day before expiry
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Save Preferences</button>
+                </form>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="recent-notifications">
+                <h2>Recent Notifications</h2>
+                <div class="notifications-list" id="notificationsList">
+                    <div class="notification-item unread">
+                        <div class="notification-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h4>License Expiring Soon</h4>
+                            <p>Your driver's license will expire in 30 days. Please renew to avoid penalties.</p>
+                            <small>2 hours ago</small>
+                        </div>
+                        <div class="notification-actions">
+                            <button class="btn-small" onclick="markAsRead(this)">Mark as Read</button>
+                        </div>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h4>Payment Successful</h4>
+                            <p>Your renewal payment of KSh 3,000 has been processed successfully.</p>
+                            <small>3 days ago</small>
+                        </div>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h4>Profile Updated</h4>
+                            <p>Your profile information has been updated successfully.</p>
+                            <small>1 week ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payments Section -->
+        <section id="payments" class="dashboard-section">
+            <div class="section-header">
+                <h1>Payment History</h1>
+                <p>View your payment records and transaction details.</p>
+            </div>
+
+            <div class="payments-summary">
+                <div class="summary-card">
+                    <h3>Total Paid</h3>
+                    <p class="amount">KSh 9,000</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Last Payment</h3>
+                    <p class="amount">KSh 3,000</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Next Due</h3>
+                    <p class="amount">KSh 3,000</p>
+                </div>
+            </div>
+
+            <div class="payments-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td>2024-01-15</td>
+                            <td>License Renewal Fee</td>
+                            <td>KSh 3,000</td>
+                            <td><span class="status-badge success">Completed</span></td>
+                            <td><button class="btn-small" onclick="downloadReceipt('RCP001')">Download</button></td>
+                        </tr>
+                        <tr>
+                            <td>2021-01-20</td>
+                            <td>License Renewal Fee</td>
+                            <td>KSh 3,000</td>
+                            <td><span class="status-badge success">Completed</span></td>
+                            <td><button class="btn-small" onclick="downloadReceipt('RCP002')">Download</button></td>
+                        </tr>
+                        <tr>
+                            <td>2018-02-10</td>
+                            <td>License Renewal Fee</td>
+                            <td>KSh 3,000</td>
+                            <td><span class="status-badge success">Completed</span></td>
+                            <td><button class="btn-small" onclick="downloadReceipt('RCP003')">Download</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Renewal Section -->
+        <section id="renewal" class="dashboard-section">
+            <div class="section-header">
+                <h1>Renew License</h1>
+                <p>Complete your license renewal process with M-Pesa payment.</p>
+            </div>
+
+            <div class="renewal-process">
+                <div class="renewal-steps">
+                    <div class="step completed">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Verify Information</h3>
+                            <p>Confirm your license details are correct</p>
+                        </div>
+                    </div>
+                    <div class="step active">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Make Payment</h3>
+                            <p>Pay renewal fee via M-Pesa</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Complete Renewal</h3>
+                            <p>Visit NTSA eCitizen portal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="renewal-form">
+                    <div class="renewal-summary">
+                        <h3>Renewal Summary</h3>
+                        <div class="summary-item">
+                            <span>License Number:</span>
+                            <span id="renewalLicenseNumber">Loading...</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Current Expiry:</span>
+                            <span id="renewalCurrentExpiry">Loading...</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>New Expiry:</span>
+                            <span id="renewalNewExpiry">Loading...</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Renewal Fee:</span>
+                            <span>KSh 3,000</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-section">
+                        <h3>M-Pesa Payment</h3>
+                        <form id="paymentForm">
+                            <div class="form-group">
+                                <label for="mpesaPhone">M-Pesa Phone Number</label>
+                                <input type="tel" id="mpesaPhone" name="phone" placeholder="+254715075855" required>
+                            </div>
+                            <button type="submit" class="btn-primary large">
+                                <i class="fas fa-mobile-alt"></i>
+                                Pay with M-Pesa (KSh 3,000)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="dashboard-section">
+            <div class="section-header">
+                <h1>License History</h1>
+                <p>View your complete license renewal history and records.</p>
+            </div>
+
+            <div class="history-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2024</div>
+                    <div class="timeline-content">
+                        <h3>License Renewed</h3>
+                        <p>Successfully renewed license for 3 years</p>
+                        <small>Valid until: January 2027</small>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">2021</div>
+                    <div class="timeline-content">
+                        <h3>License Renewed</h3>
+                        <p>Successfully renewed license for 3 years</p>
+                        <small>Valid until: January 2024</small>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">2018</div>
+                    <div class="timeline-content">
+                        <h3>License Issued</h3>
+                        <p>Initial driver's license issued</p>
+                        <small>Valid until: February 2021</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/script.js"></script>
+    <script src="driver-dashboard.js"></script>
+</body>
+</html>
